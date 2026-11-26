@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.jpg" />
+
+    <!--
+    =====================================================================
+    HEADERS HTTP DE SEGURIDAD RECOMENDADOS (configurar en CDN/servidor)
+    =====================================================================
+    Content-Security-Policy:
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' https://fonts.gstatic.com;
+      img-src 'self' data:;
+      connect-src 'self';
+      frame-ancestors 'none';
+      base-uri 'self';
+      form-action 'self';
+
+    X-Frame-Options: DENY
+    X-Content-Type-Options: nosniff
+    Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+    Referrer-Policy: strict-origin-when-cross-origin
+    Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+    IMPORTANTE: Tailwind se compila en build, por lo que NO se requiere
+    'unsafe-eval' en la CSP. Ver SECURITY.md para más detalle.
+    =====================================================================
+    -->
+
+    <title>BASALTO — Estudio de Desarrollo Web & Software a Medida</title>
+    <meta
+      name="description"
+      content="BASALTO es un estudio independiente de 3 especialistas construyendo aplicaciones web, sistemas internos y plataformas digitales a medida. Sin burocracia. Trato directo con quienes diseñan y programan."
+    />
+    <meta name="author" content="BASALTO Studio" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://basalto.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BASALTO — Software a medida con diseño impecable y arquitectura segura" />
+    <meta property="og:description" content="Equipo de 3 especialistas. Hablas directamente con quienes diseñan y programan tu proyecto." />
+    <meta property="og:url" content="https://basalto.dev/" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BASALTO — Software a medida con diseño impecable" />
+    <meta name="twitter:description" content="Estudio independiente de desarrollo web y software a medida. Sin intermediarios." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

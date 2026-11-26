@@ -1,0 +1,78 @@
+# ==========================================
+# Dependencias y Lockfiles
+# ==========================================
+node_modules/
+# Nota: bun.lockb SÍ se debe subir para asegurar versiones exactas.
+# package-lock.json o yarn.lock deben ignorarse si usás Bun.
+
+# ==========================================
+# Build y Producción
+# ==========================================
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+
+# ==========================================
+# Variables de Entorno (CRUCIAL PARA SEGURIDAD)
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Logs y Debugging
+# ==========================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-error.log*
+lerna-debug.log*
+
+# ==========================================
+# Testing y Coverage
+# ==========================================
+coverage/
+.nyc_output/
+*.lcov
+
+# ==========================================
+# TypeScript
+# ==========================================
+*.tsbuildinfo
+
+# ==========================================
+# Editores y Sistema Operativo
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDEs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==========================================
+# Misceláneos
+# ==========================================
+.cache/
+.temp/
+.tmp/
+temp/
+.crush/
