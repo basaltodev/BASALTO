@@ -31,13 +31,13 @@ export function Team() {
             <div className="pt-4 flex flex-wrap items-center gap-3">
               <div className="flex -space-x-2" aria-hidden="true">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-bg bg-surface font-mono text-[11px] text-accent">
-                  A
+                  U
                 </span>
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-bg bg-surface font-mono text-[11px] text-emerald">
-                  M
+                  L
                 </span>
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-bg bg-surface font-mono text-[11px] text-ink">
-                  J
+                  R
                 </span>
               </div>
               <p className="text-[13px] text-muted font-mono">

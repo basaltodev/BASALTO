@@ -8,7 +8,7 @@ export function Demos() {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-widest text-muted mb-4">
-              02 — Arquitectura &amp; Demos
+              02 — Demos
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em]">
               Prototipos funcionales, no casos de éxito falsos.
