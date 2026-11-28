@@ -1,7 +1,7 @@
 export const BRAND = {
   name: 'BASALTO',
   tagline: 'Desarrollo de Software',
-  email: 'hola@basalto.dev',
+  email: 'basaltodev2002@gmail.com',
   location: 'Remoto · Global',
 } as const;
 
