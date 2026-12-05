@@ -1,4 +1,8 @@
-export type DemoVisual = 'saas' | 'ecom' | 'automation';
+
+import exoticCar from '../../assets/exoticCar.png';
+import rabasTandil from '../../assets/kdsRabasTandil.png';
+
+export type DemoVisual = 'landing' | 'ecom' | 'automation';
 
 export interface DemoItem {
   id: string;
@@ -6,16 +10,20 @@ export interface DemoItem {
   description: string;
   stack: string[];
   visual: DemoVisual;
+  img: string;
+  link: string;
 }
 
 export const demosData: DemoItem[] = [
   {
-    id: 'saas',
-    title: 'Plataforma SaaS / Gestión Interna',
+    id: 'exotic-car',
+    title: 'Exotic Car / Renta de Lujo',
     description:
-      'Panel administrativo con roles de usuario, reportes en tiempo real y control de stock u operaciones. Reemplaza planillas y procesos manuales.',
-    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind'],
-    visual: 'saas',
+      'Plataforma de alquiler de vehículos de alta gama con catálogo de flota, tarifas por día, selección de fechas y gestión de reservas.',
+    stack: ['React', 'TypeScript', 'Tailwind'],
+    visual: 'landing',
+    img: exoticCar,
+    link: ''
   },
   {
     id: 'ecom',
@@ -24,13 +32,7 @@ export const demosData: DemoItem[] = [
       'Sitio ultrarrápido optimizado para SEO, conversión y pasarelas de pago integradas. Core Web Vitals en verde por defecto.',
     stack: ['Next.js', 'Stripe', 'Tailwind', 'Vercel'],
     visual: 'ecom',
-  },
-  {
-    id: 'automation',
-    title: 'Automatización e Integración de APIs',
-    description:
-      'Conexión entre herramientas de negocio (CRM, WhatsApp, facturación) para eliminar tareas manuales repetitivas y errores humanos.',
-    stack: ['Node.js', 'TypeScript', 'Webhooks', 'REST'],
-    visual: 'automation',
+    img: rabasTandil,
+    link: ''
   },
 ];

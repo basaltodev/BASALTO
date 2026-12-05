@@ -1,6 +1,6 @@
 import type { DemoVisual } from './demosData';
 
-export function SaasVisual() {
+export function Landing() {
   return (
     <svg viewBox="0 0 400 176" className="w-full h-full" aria-hidden="true">
       <rect x="20" y="20" width="360" height="136" rx="10" fill="#121215" stroke="rgba(255,255,255,0.08)" />
@@ -79,10 +79,10 @@ export function AutomationVisual() {
   );
 }
 
-export function DemoVisualSwitch({ variant }: { variant: DemoVisual }) {
+export function DemoVisualSwitch({ variant }: { variant: DemoVisual }) {      
   switch (variant) {
-    case 'saas':
-      return <SaasVisual />;
+    case 'landing':
+      return <Landing />;
     case 'ecom':
       return <EcomVisual />;
     case 'automation':

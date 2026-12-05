@@ -3,11 +3,18 @@ import { DemoVisualSwitch } from './DemoVisuals';
 import type { DemoItem } from './demosData';
 
 export function DemoCard({ item }: { item: DemoItem }) {
-  return (
+  return (  
     <Card className="overflow-hidden flex flex-col">
-      <div className="relative h-44 border-b border-border bg-[#0B0B0E] overflow-hidden">
-        <DemoVisualSwitch variant={item.visual} />
-      </div>
+      
+      {item.img ? (
+          <img
+            src={item.img}
+            alt={item.title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <DemoVisualSwitch variant={item.visual} />
+        )}
       <div className="p-6 flex-1 flex flex-col">
         <h3 className="text-[15px] font-semibold tracking-[-0.01em]">
           {item.title}
