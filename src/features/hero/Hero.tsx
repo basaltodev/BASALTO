@@ -3,6 +3,9 @@ import { Button } from '../../components/ui/Button';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 
 export function Hero() {
+
+
+
   return (
     <section
       id="top"

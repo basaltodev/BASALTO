@@ -32,9 +32,9 @@ export function useContactForm() {
 
   const updateField =
     (field: keyof FormValues) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-      setValues((prev) => ({ ...prev, [field]: e.target.value }));
-    };
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        setValues((prev) => ({ ...prev, [field]: e.target.value }));
+      };
 
   const reset = () => setValues(initialValues);
 
@@ -73,10 +73,26 @@ export function useContactForm() {
     // });
     // ============================================================
 
+    const messageText = [
+      'Hola BASALTO, tengo una nueva consulta.',
+      '',
+      `Nombre: ${values.name}`,
+      `Contacto: ${values.contact}`,
+      `Tipo de proyecto: ${values.projectType}`,
+      '',
+      'Descripción:',
+      values.description,
+    ].join('\n');
+
+    const whatsappUrl = `https://wa.me/5492494634469?text=${encodeURIComponent(messageText)}`;
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
     setMessage({
       kind: 'success',
-      text: 'Mensaje recibido. Te contactaremos en menos de 24h hábiles.',
+      text: 'Se abrió WhatsApp para enviar tu consulta.',
     });
+
     start();
     reset();
   };
