@@ -1,14 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRateLimit } from '../../hooks/useRateLimit';
-import { BRAND } from '../../lib/brand';
 import { validateContactForm } from '../../lib/validators';
-
-const PROJECT_TYPE_LABELS: Record<string, string> = {
-  saas: 'Plataforma SaaS / Sistema interno',
-  ecommerce: 'Web corporativa / E-commerce',
-  automation: 'Automatización / Integración de APIs',
-  other: 'Otro',
-};
 
 export interface FormValues {
   name: string;
@@ -38,6 +30,31 @@ export function useContactForm() {
   const [message, setMessage] = useState<FormMessage>({ kind: 'idle', text: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { remaining, isLimited, start } = useRateLimit(30);
+  const tokenRef = useRef<string | null>(null);
+  const tokenFetchedAtRef = useRef<number>(0);
+
+  const fetchToken = useCallback(async (): Promise<string | null> => {
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { ok?: boolean; token?: string };
+      if (data.ok && data.token) {
+        tokenRef.current = data.token;
+        tokenFetchedAtRef.current = Date.now();
+        return data.token;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchToken();
+  }, [fetchToken]);
 
   const updateField =
     (field: keyof FormValues) =>
@@ -45,7 +62,11 @@ export function useContactForm() {
         setValues((prev) => ({ ...prev, [field]: e.target.value }));
       };
 
-  const reset = () => setValues(initialValues);
+  const reset = () => {
+    setValues(initialValues);
+    tokenRef.current = null;
+    void fetchToken();
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -70,39 +91,49 @@ export function useContactForm() {
       return;
     }
 
-    const { name, email, projectType, description } = result.payload;
-    const projectLabel = PROJECT_TYPE_LABELS[projectType] ?? projectType;
-
     setIsSubmitting(true);
     setMessage({ kind: 'idle', text: '' });
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${BRAND.email}`, {
+      let token = tokenRef.current;
+      const isStale = Date.now() - tokenFetchedAtRef.current > 9 * 60 * 1000;
+
+      if (!token || isStale) {
+        token = await fetchToken();
+        if (token) {
+          await new Promise((resolve) => setTimeout(resolve, 1300));
+        }
+      }
+
+      if (!token) {
+        throw new Error('No se pudo inicializar una sesión segura. Recarga la página e intenta de nuevo.');
+      }
+
+      // Consumir referencia local antes de enviar
+      tokenRef.current = null;
+
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          Nombre: name,
-          Email: email,
-          Mensaje: description,
-          _subject: projectLabel,
-          _replyto: email,
-          _template: 'table',
-          _captcha: 'false',
+          ...result.payload,
+          website: values.website,
+          token,
         }),
       });
 
       const data = (await response.json().catch(() => null)) as
-        | { success?: boolean | string; message?: string }
+        | { ok?: boolean; error?: string }
         | null;
 
-      const succeeded =
-        response.ok && (data?.success === true || data?.success === 'true');
-
-      if (!succeeded) {
-        throw new Error(data?.message || 'Error al enviar el formulario');
+      if (!response.ok || !data?.ok) {
+        void fetchToken();
+        throw new Error(
+          data?.error || 'No pudimos enviar tu consulta en este momento. Intenta de nuevo en unos minutos.'
+        );
       }
 
       setMessage({
@@ -112,10 +143,13 @@ export function useContactForm() {
 
       start();
       reset();
-    } catch {
+    } catch (err) {
       setMessage({
         kind: 'error',
-        text: 'No pudimos enviar tu consulta en este momento. Intenta de nuevo en unos minutos.',
+        text:
+          err instanceof Error && err.message
+            ? err.message
+            : 'No pudimos enviar tu consulta en este momento. Intenta de nuevo en unos minutos.',
       });
     } finally {
       setIsSubmitting(false);
