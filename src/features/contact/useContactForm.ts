@@ -1,10 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useRateLimit } from '../../hooks/useRateLimit';
+import { BRAND } from '../../lib/brand';
 import { validateContactForm } from '../../lib/validators';
+
+const PROJECT_TYPE_LABELS: Record<string, string> = {
+  saas: 'Plataforma SaaS / Sistema interno',
+  ecommerce: 'Web corporativa / E-commerce',
+  automation: 'Automatización / Integración de APIs',
+  other: 'Otro',
+};
 
 export interface FormValues {
   name: string;
-  contact: string;
+  email: string;
   projectType: string;
   description: string;
   website: string; // honeypot
@@ -19,7 +27,7 @@ export interface FormMessage {
 
 const initialValues: FormValues = {
   name: '',
-  contact: '',
+  email: '',
   projectType: '',
   description: '',
   website: '',
@@ -28,6 +36,7 @@ const initialValues: FormValues = {
 export function useContactForm() {
   const [values, setValues] = useState<FormValues>(initialValues);
   const [message, setMessage] = useState<FormMessage>({ kind: 'idle', text: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { remaining, isLimited, start } = useRateLimit(30);
 
   const updateField =
@@ -38,8 +47,10 @@ export function useContactForm() {
 
   const reset = () => setValues(initialValues);
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isSubmitting) return;
 
     if (isLimited) {
       setMessage({
@@ -49,60 +60,76 @@ export function useContactForm() {
       return;
     }
 
-    // Honeypot: bots lo rellenan, humanos no
     if (values.website !== '') {
-      // Fingimos éxito silenciosamente
       return;
     }
 
     const result = validateContactForm(values);
-    if (!result.ok) {
+    if (!result.ok || !result.payload) {
       setMessage({ kind: 'error', text: `Revisa: ${result.errors.join(' · ')}` });
       return;
     }
 
-    // ============================================================
-    // Aquí conectarías con tu backend / Formspree / Resend.
-    // NUNCA confíes solo en el cliente: revalida en el servidor.
-    //
-    // Ejemplo:
-    // await fetch('/api/contact', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(result.payload),
-    // });
-    // ============================================================
+    const { name, email, projectType, description } = result.payload;
+    const projectLabel = PROJECT_TYPE_LABELS[projectType] ?? projectType;
 
-    const messageText = [
-      'Hola BASALTO, tengo una nueva consulta.',
-      '',
-      `Nombre: ${values.name}`,
-      `Contacto: ${values.contact}`,
-      `Tipo de proyecto: ${values.projectType}`,
-      '',
-      'Descripción:',
-      values.description,
-    ].join('\n');
+    setIsSubmitting(true);
+    setMessage({ kind: 'idle', text: '' });
 
-    const whatsappUrl = `https://wa.me/5492494634469?text=${encodeURIComponent(messageText)}`;
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${BRAND.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          Nombre: name,
+          Email: email,
+          Mensaje: description,
+          _subject: projectLabel,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
 
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      const data = (await response.json().catch(() => null)) as
+        | { success?: boolean | string; message?: string }
+        | null;
 
-    setMessage({
-      kind: 'success',
-      text: 'Se abrió WhatsApp para enviar tu consulta.',
-    });
+      const succeeded =
+        response.ok && (data?.success === true || data?.success === 'true');
 
-    start();
-    reset();
+      if (!succeeded) {
+        throw new Error(data?.message || 'Error al enviar el formulario');
+      }
+
+      setMessage({
+        kind: 'success',
+        text: 'Consulta enviada con éxito. Te responderemos en unas horas.',
+      });
+
+      start();
+      reset();
+    } catch {
+      setMessage({
+        kind: 'error',
+        text: 'No pudimos enviar tu consulta en este momento. Intenta de nuevo en unos minutos.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return {
     values,
     message,
     isLimited,
+    isSubmitting,
     remaining,
     updateField,
     submit,
   };
 }
+

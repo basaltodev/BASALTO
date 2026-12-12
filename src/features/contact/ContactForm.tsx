@@ -6,12 +6,21 @@ import { cn } from '../../lib/utils';
 import { useContactForm } from './useContactForm';
 
 export function ContactForm() {
-  const { values, message, isLimited, remaining, updateField, submit } =
-    useContactForm();
+  const {
+    values,
+    message,
+    isLimited,
+    isSubmitting,
+    remaining,
+    updateField,
+    submit,
+  } = useContactForm();
 
-  const submitLabel = isLimited
-    ? `Espera ${remaining}s`
-    : 'Enviar mensaje';
+  const submitLabel = isSubmitting
+    ? 'Enviando...'
+    : isLimited
+      ? `Espera ${remaining}s`
+      : 'Enviar mensaje';
 
   return (
     <form
@@ -19,7 +28,6 @@ export function ContactForm() {
       className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
       noValidate
     >
-      {/* Honeypot (oculto accesible) */}
       <div className="hp-field" aria-hidden="true">
         <label htmlFor="website">No completar este campo</label>
         <input
@@ -50,14 +58,15 @@ export function ContactForm() {
 
         <div className="sm:col-span-2">
           <Input
-            id="contact"
-            label="Email o WhatsApp *"
+            id="email"
+            type="email"
+            label="Email *"
             required
             maxLength={120}
             autoComplete="email"
-            placeholder="tu@email.com o +54 9 11 ..."
-            value={values.contact}
-            onChange={updateField('contact')}
+            placeholder="tu@email.com"
+            value={values.email}
+            onChange={updateField('email')}
           />
         </div>
 
@@ -99,7 +108,7 @@ export function ContactForm() {
 
       <Button
         type="submit"
-        disabled={isLimited}
+        disabled={isLimited || isSubmitting}
         className="mt-6 w-full"
       >
         {submitLabel}
@@ -135,3 +144,4 @@ export function ContactForm() {
     </form>
   );
 }
+

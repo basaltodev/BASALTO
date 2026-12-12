@@ -1,23 +1,21 @@
 /**
- * Validadores del formulario de contacto.
- * Regex simples y sin backtracking catastrófico.
+- Validadores del formulario de contacto.
+- Regex simples y sin backtracking catastrófico.
  */
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-export const PHONE_RE = /^\+?[\d\s\-()]{7,20}$/;
 
 export function normalize(str: string): string {
   return String(str).replace(/\s+/g, ' ').trim();
 }
 
-export function isValidContact(value: string): boolean {
-  const v = value.trim();
-  return EMAIL_RE.test(v) || PHONE_RE.test(v);
+export function isValidEmail(value: string): boolean {
+  return EMAIL_RE.test(normalize(value));
 }
 
 export interface ContactPayload {
   name: string;
-  contact: string;
+  email: string;
   projectType: string;
   description: string;
 }
@@ -30,23 +28,24 @@ export interface ValidationResult {
 
 export function validateContactForm(raw: {
   name: string;
-  contact: string;
+  email: string;
   projectType: string;
   description: string;
 }): ValidationResult {
   const name = normalize(raw.name);
-  const contact = normalize(raw.contact);
+  const email = normalize(raw.email);
   const projectType = String(raw.projectType || '');
   const description = raw.description.replace(/\s+/g, ' ').trim();
 
   const errors: string[] = [];
   if (name.length < 2 || name.length > 80) errors.push('nombre inválido (2–80)');
-  if (!isValidContact(contact)) errors.push('email o WhatsApp inválido');
+  if (!isValidEmail(email)) errors.push('email inválido');
   if (!projectType) errors.push('selecciona un tipo de proyecto');
   if (description.length < 10 || description.length > 1000)
     errors.push('descripción entre 10 y 1000 caracteres');
 
   if (errors.length) return { ok: false, errors };
 
-  return { ok: true, errors: [], payload: { name, contact, projectType, description } };
+  return { ok: true, errors: [], payload: { name, email, projectType, description } };
 }
+
